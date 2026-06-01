@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Property vs Stocks — Equity Mates</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --em-navy:  #18263B;
+    --em-blush: #F15959;
+    --em-white: #FFFFFF;
+    --em-navy-80: rgba(24,38,59,0.08);
+    --em-navy-40: rgba(24,38,59,0.4);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Arial, sans-serif;
+    background: #f5f5f3;
+    color: var(--em-navy);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--em-navy);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    display: flex;
+    align-items: baseline;
+    gap: 0;
+    line-height: 1;
+  }
+  .logo-equity {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--em-white);
+    letter-spacing: -0.3px;
+  }
+  .logo-mates {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--em-blush);
+    letter-spacing: -0.3px;
+  }
+  .header-tag {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    background: var(--em-navy);
+    padding: 40px 40px 48px;
+    border-bottom: 3px solid var(--em-blush);
+  }
+  .hero h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--em-white);
+    line-height: 1.15;
+    max-width: 620px;
+  }
+  .hero h1 span { color: var(--em-blush); }
+  .hero p {
+    margin-top: 12px;
+    font-size: 15px;
+    color: rgba(255,255,255,0.65);
+    max-width: 560px;
+    line-height: 1.6;
+  }
+  .hero-meta {
+    margin-top: 20px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .hero-meta span {
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .hero-meta strong {
+    color: rgba(255,255,255,0.75);
+    font-weight: 700;
+  }
+
+  /* ── Main layout ── */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 36px 24px 60px;
+  }
+
+  /* ── Section labels ── */
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--em-blush);
+    margin: 0 0 14px;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--em-white);
+    border-radius: 4px;
+    border: 1px solid rgba(24,38,59,0.1);
+    padding: 24px 28px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--em-navy);
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--em-navy-80);
+  }
+
+  /* ── Metric cards ── */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 640px) {
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .metric {
+    background: #f5f5f3;
+    border-radius: 4px;
+    padding: 14px 16px;
+    border-left: 3px solid var(--em-navy-80);
+  }
+  .metric.highlight { border-left-color: var(--em-blush); }
+  .metric-label {
+    font-size: 11px;
+    color: var(--em-navy-40);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .metric-value {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--em-navy);
+    line-height: 1;
+  }
+  .metric.highlight .metric-value { color: var(--em-blush); }
+  .metric-sub {
+    font-size: 11px;
+    color: var(--em-navy-40);
+    margin-top: 4px;
+  }
+
+  /* ── Sliders ── */
+  .controls-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 32px;
+  }
+  @media (max-width: 640px) { .controls-grid { grid-template-columns: 1fr; } }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--em-navy-80);
+  }
+  .slider-row:last-child { border-bottom: none; }
+  .slider-label {
+    font-size: 13px;
+    color: var(--em-navy);
+    flex: 1;
+    min-width: 0;
+  }
+  .slider-row input[type=range] {
+    width: 90px;
+    flex-shrink: 0;
+    accent-color: var(--em-navy);
+    cursor: pointer;
+  }
+  .slider-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--em-navy);
+    width: 52px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .fixed-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--em-navy-80);
+  }
+  .fixed-row .slider-label { font-size: 13px; color: var(--em-navy); flex: 1; }
+  .fixed-badge {
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--em-navy);
+    color: var(--em-white);
+    padding: 3px 8px;
+    border-radius: 2px;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── Note box ── */
+  .note-box {
+    background: rgba(241,89,89,0.06);
+    border-left: 3px solid var(--em-blush);
+    border-radius: 0 4px 4px 0;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--em-navy);
+    line-height: 1.6;
+    margin: 20px 0;
+  }
+
+  /* ── Legend ── */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--em-navy);
+  }
+  .legend-swatch {
+    width: 24px;
+    height: 3px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .legend-swatch.dashed {
+    background: repeating-linear-gradient(90deg, #D85A30 0, #D85A30 5px, transparent 5px, transparent 9px);
+    background-color: transparent;
+  }
+  .legend-swatch.dotted {
+    background: repeating-linear-gradient(90deg, #639922 0, #639922 3px, transparent 3px, transparent 6px);
+    background-color: transparent;
+  }
+
+  /* ── Chart ── */
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 300px;
+  }
+
+  /* ── Footer note ── */
+  .footnote {
+    font-size: 11px;
+    color: var(--em-navy-40);
+    line-height: 1.6;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--em-navy-80);
+  }
+
+  /* ── Page footer ── */
+  footer {
+    background: var(--em-navy);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  footer p { font-size: 12px; color: rgba(255,255,255,0.4); }
+  footer .logo-equity { font-size: 16px; }
+  footer .logo-mates { font-size: 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-equity">Equity</span><span class="logo-mates">Mates</span>
+  </div>
+  <span class="header-tag">Internal Research Tool</span>
+</header>
+
+<div class="hero">
+  <h1>Property's greatest advantage<br>is <span>over</span></h1>
+  <p>An interactive model showing how negative gearing reform and the rise of leveraged ETFs are closing the gap between property and shares as investment vehicles.</p>
+  <div class="hero-meta">
+    <span><strong>Budget 2026–27</strong> · Neg. gearing limited to new builds from 1 July 2027</span>
+    <span><strong>G200</strong> · BetaShares Geared ASX 200 ETF · 1.55x · 0.35% p.a.</span>
+  </div>
+</div>
+
+<main>
+
+  <!-- Metric summary -->
+  <div class="section-label">Projected value of $100,000 equity</div>
+  <div class="metrics-grid">
+    <div class="metric">
+      <div class="metric-label">Property — old regime</div>
+      <div class="metric-value" id="mPropOld">—</div>
+      <div class="metric-sub">80% LVR + neg. gearing</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Property — post-reform</div>
+      <div class="metric-value" id="mPropNew">—</div>
+      <div class="metric-sub">No neg. gearing deduction</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">ASX 200 — unleveraged</div>
+      <div class="metric-value" id="mStock">—</div>
+      <div class="metric-sub">Index only, no leverage</div>
+    </div>
+    <div class="metric highlight">
+      <div class="metric-label">G200 — 1.55x leveraged</div>
+      <div class="metric-value" id="mEtf">—</div>
+      <div class="metric-sub">0.35% p.a. fee</div>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="card">
+    <h2>Return on $100,000 equity over time</h2>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-swatch" style="background:#18263B"></div>Property (old regime)</div>
+      <div class="legend-item"><div class="legend-swatch dashed"></div>Property (post-reform)</div>
+      <div class="legend-item"><div class="legend-swatch dotted"></div>ASX 200 unleveraged</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:#F15959"></div>G200 (1.55x)</div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="convChart" role="img" aria-label="Line chart comparing four investment scenarios over time"></canvas>
+    </div>
+    <div class="footnote">
+      Interest-only loan — principal unchanged throughout. Property effective return on equity = (capital growth + rental yield − interest cost ± neg. gearing benefit) ÷ equity fraction. G200 effective return = (ASX return × 1.55) − 0.35%. Starting investment: $100,000 equity. Illustrative only — not financial advice.
+    </div>
+  </div>
+
+  <!-- Note box -->
+  <div class="note-box" id="ngNote"></div>
+
+  <!-- Controls -->
+  <div class="card">
+    <h2>Adjust assumptions</h2>
+    <div class="controls-grid">
+
+      <div>
+        <div class="section-label" style="margin-top:4px">Investment property</div>
+        <div class="slider-row">
+          <span class="slider-label">Annual capital growth</span>
+          <input type="range" id="propGrowth" min="1" max="10" step="0.5" value="5.0">
+          <span class="slider-val" id="propGrowthVal">5.0%</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Gross rental yield</span>
+          <input type="range" id="propYield" min="1" max="7" step="0.25" value="3.5">
+          <span class="slider-val" id="propYieldVal">3.5%</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Mortgage rate (interest only)</span>
+          <input type="range" id="mortgageRate" min="3" max="10" step="0.05" value="6.6">
+          <span class="slider-val" id="mortgageRateVal">6.60%</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">LVR — old regime</span>
+          <input type="range" id="ltvOld" min="50" max="90" step="5" value="80">
+          <span class="slider-val" id="ltvOldVal">80%</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">LVR — post-reform</span>
+          <input type="range" id="ltvNew" min="30" max="80" step="5" value="60">
+          <span class="slider-val" id="ltvNewVal">60%</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Marginal tax rate</span>
+          <input type="range" id="taxRate" min="19" max="47" step="1" value="37">
+          <span class="slider-val" id="taxRateVal">37%</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label" style="margin-top:4px">Shares</div>
+        <div class="slider-row">
+          <span class="slider-label">ASX 200 annual return</span>
+          <input type="range" id="stockReturn" min="4" max="12" step="0.5" value="8.0">
+          <span class="slider-val" id="stockReturnVal">8.0%</span>
+        </div>
+        <div class="fixed-row">
+          <span class="slider-label">G200 leverage multiplier</span>
+          <span class="fixed-badge">1.55x fixed</span>
+        </div>
+        <div class="fixed-row">
+          <span class="slider-label">G200 management fee</span>
+          <span class="fixed-badge">0.35% fixed</span>
+        </div>
+
+        <div class="section-label" style="margin-top:20px">Horizon</div>
+        <div class="slider-row">
+          <span class="slider-label">Investment years</span>
+          <input type="range" id="years" min="5" max="30" step="1" value="20">
+          <span class="slider-val" id="yearsVal">20 yrs</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="logo">
+    <span class="logo-equity">Equity</span><span class="logo-mates">Mates</span>
+  </div>
+  <p>Internal use only · Not financial advice · Budget 2026–27 assumptions apply</p>
+</footer>
+
+<script>
+const INITIAL = 100000;
+const ETF_MULT = 1.55;
+const ETF_FEE = 0.0035;
+
+function calcSeries(years, r) {
+  return Array.from({length: years + 1}, (_, y) => Math.round(INITIAL * Math.pow(1 + r, y)));
+}
+
+function propReturn(growth, yield_, rate, ltv, tax, ng) {
+  const eq = 1 - ltv / 100;
+  const interest = (ltv / 100) * (rate / 100);
+  const rental = yield_ / 100;
+  let ngB = 0;
+  if (ng && rental < interest) ngB = (interest - rental) * (tax / 100);
+  return ((growth / 100) + rental - interest + ngB) / eq;
+}
+
+function updateNote(yield_, rate, ltv, tax) {
+  const loss = ((ltv / 100) * (rate / 100)) - (yield_ / 100);
+  const el = document.getElementById('ngNote');
+  if (loss > 0) {
+    const saving = (loss * (tax / 100) * 100).toFixed(2);
+    const lossP = (loss * 100).toFixed(2);
+    el.innerHTML = `<strong>How negative gearing works here:</strong> At these settings the property runs a cash-flow loss of ${lossP}% of asset value per year (interest exceeds rent). Under the old regime, the ${tax}% tax offset returns ${saving}% of asset value annually — effectively a government subsidy on your investment loss. Post-reform, that deduction is quarantined and can only be offset against future property income, not wages.`;
+  } else {
+    el.innerHTML = `<strong>No negative gearing impact:</strong> At these settings rental income exceeds interest costs — the property is cash-flow positive. The negative gearing changes have minimal direct impact in this scenario.`;
+  }
+}
+
+let chart;
+
+function getV() {
+  return {
+    pg: parseFloat(document.getElementById('propGrowth').value),
+    py: parseFloat(document.getElementById('propYield').value),
+    mr: parseFloat(document.getElementById('mortgageRate').value),
+    lo: parseFloat(document.getElementById('ltvOld').value),
+    ln: parseFloat(document.getElementById('ltvNew').value),
+    tx: parseFloat(document.getElementById('taxRate').value),
+    sr: parseFloat(document.getElementById('stockReturn').value),
+    yr: parseInt(document.getElementById('years').value),
+  };
+}
+
+function fmt(n) { return '$' + Math.round(n / 1000) + 'k'; }
+
+function update() {
+  const v = getV();
+  document.getElementById('propGrowthVal').textContent  = v.pg.toFixed(1) + '%';
+  document.getElementById('propYieldVal').textContent   = v.py.toFixed(2) + '%';
+  document.getElementById('mortgageRateVal').textContent= v.mr.toFixed(2) + '%';
+  document.getElementById('ltvOldVal').textContent      = v.lo + '%';
+  document.getElementById('ltvNewVal').textContent      = v.ln + '%';
+  document.getElementById('taxRateVal').textContent     = v.tx + '%';
+  document.getElementById('stockReturnVal').textContent = v.sr.toFixed(1) + '%';
+  document.getElementById('yearsVal').textContent       = v.yr + ' yrs';
+
+  updateNote(v.py, v.mr, v.lo, v.tx);
+
+  const rOld  = propReturn(v.pg, v.py, v.mr, v.lo, v.tx, true);
+  const rNew  = propReturn(v.pg, v.py, v.mr, v.ln, v.tx, false);
+  const rStk  = v.sr / 100;
+  const rEtf  = (v.sr / 100) * ETF_MULT - ETF_FEE;
+
+  const sOld = calcSeries(v.yr, rOld);
+  const sNew = calcSeries(v.yr, rNew);
+  const sStk = calcSeries(v.yr, rStk);
+  const sEtf = calcSeries(v.yr, rEtf);
+
+  document.getElementById('mPropOld').textContent = fmt(sOld[v.yr]);
+  document.getElementById('mPropNew').textContent = fmt(sNew[v.yr]);
+  document.getElementById('mStock').textContent   = fmt(sStk[v.yr]);
+  document.getElementById('mEtf').textContent     = fmt(sEtf[v.yr]);
+
+  const labels = Array.from({length: v.yr + 1}, (_, i) => i === 0 ? 'Now' : 'Yr ' + i);
+  const tick = v.yr <= 10 ? 1 : v.yr <= 20 ? 2 : 5;
+
+  if (chart) {
+    chart.data.labels = labels;
+    chart.data.datasets[0].data = sOld;
+    chart.data.datasets[1].data = sNew;
+    chart.data.datasets[2].data = sStk;
+    chart.data.datasets[3].data = sEtf;
+    chart.options.scales.x.ticks.callback = (_, i) => i % tick === 0 ? labels[i] : '';
+    chart.update();
+  } else {
+    chart = new Chart(document.getElementById('convChart'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          { data: sOld, borderColor: '#18263B', borderWidth: 2.5, pointRadius: 0, tension: 0.3 },
+          { data: sNew, borderColor: '#D85A30', borderWidth: 2.5, pointRadius: 0, tension: 0.3, borderDash: [7,4] },
+          { data: sStk, borderColor: '#639922', borderWidth: 1.5, pointRadius: 0, tension: 0.3, borderDash: [3,3] },
+          { data: sEtf, borderColor: '#F15959', borderWidth: 2.5, pointRadius: 0, tension: 0.3 },
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: {
+          callbacks: {
+            label: ctx => ' $' + Math.round(ctx.parsed.y / 1000) + 'k'
+          }
+        }},
+        scales: {
+          x: {
+            ticks: { callback: (_, i) => i % tick === 0 ? labels[i] : '', color: 'rgba(24,38,59,0.45)', font: { size: 11, family: 'Arial' } },
+            grid: { color: 'rgba(24,38,59,0.06)' },
+            border: { color: 'rgba(24,38,59,0.15)' }
+          },
+          y: {
+            ticks: { callback: v => '$' + Math.round(v / 1000) + 'k', color: 'rgba(24,38,59,0.45)', font: { size: 11, family: 'Arial' } },
+            grid: { color: 'rgba(24,38,59,0.06)' },
+            border: { color: 'rgba(24,38,59,0.15)' }
+          }
+        }
+      }
+    });
+  }
+}
+
+document.querySelectorAll('input[type=range]').forEach(el => el.addEventListener('input', update));
+update();
+</script>
+</body>
+</html>
